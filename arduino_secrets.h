@@ -154,11 +154,9 @@ const char PAGE[] PROGMEM = R"rawliteral(
     .btn.ghost{background:transparent; border-color:rgba(31,41,55,.35); box-shadow:none;}
     .btn:disabled{opacity:.45; pointer-events:none;}
 
-    /* Delete button style matching the theme design system */
     .btn.delete { background: rgba(180, 35, 24, 0.12); color: var(--bad); border-color: var(--bad); }
     .btn.delete:hover { background: rgba(180, 35, 24, 0.25); }
 
-    /* Bulk selection toolbar layout */
     .bulk-bar {
       display: flex;
       align-items: center;
@@ -200,9 +198,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
     .assign .meta{font-size:11px; color:var(--mutedFg);}
     .tag{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:var(--r-full); border:var(--bw) solid var(--fg); background:var(--card); font-weight:800; font-size:11px; white-space:nowrap;}
     .tag.silent{background:rgba(91,107,99,.12)}
-    /* Missing file tag — red tint to draw attention */
     .tag.missing{background:rgba(180,35,24,.12); color:var(--bad); border-color:var(--bad);}
-    /* USB warning banner */
     .banner{
       display:flex; align-items:center; gap:12px;
       padding:12px 14px;
@@ -214,7 +210,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
       font-weight:700;
     }
     .banner.hidden{display:none}
-    /* Modal */
     .backdrop{position:fixed; inset:0; background:rgba(31,41,55,.35); display:none; align-items:flex-end; justify-content:center; padding:14px; z-index:999;}
     .backdrop.show{display:flex}
     .sheet{width:min(var(--max), 100%); max-height:82vh; overflow:auto; border-radius: 26px 26px 26px 10px; border:var(--bw) solid var(--fg); background:var(--card); box-shadow: 10px 10px 0 0 rgba(216,224,219,.95);}
@@ -239,7 +234,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
     .swatch.g{background:rgba(121,165,107,.28)}
     .toast{position:fixed; left:50%; bottom:14px; transform:translateX(-50%); display:none; gap:10px; align-items:center; padding:10px 12px; border-radius:var(--r-full); border:var(--bw) solid var(--fg); background:var(--card); box-shadow:var(--shadow-pop); z-index:1000; font-size:12px; max-width:92vw; font-weight:800;}
     .toast.show{display:flex}
-    /* ── Upload UI ───────────────────────────────────────────── */
+
     .uploadZone{
       display:flex;
       flex-direction:column;
@@ -267,7 +262,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
     .uploadZone .uz-label{font-size:12px; font-weight:800; color:var(--fg);}
     .uploadZone .uz-sub{font-size:11px; color:var(--mutedFg);}
 
-    /* Progress bar */
     .uploadProgress{
       display:none;
       flex-direction:column;
@@ -305,6 +299,87 @@ const char PAGE[] PROGMEM = R"rawliteral(
       h1{font-size:18px;}
       .hrow{grid-template-columns:76px 1fr;}
       .pickItem .n{max-width:520px;}
+    }
+    input[type="range"] {
+    --vol: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 28px;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+    }
+
+    input[type="range"]:focus {
+      outline: none;
+    }
+
+    /* Track */
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 12px;
+      border-radius: var(--r-full);
+      border: var(--bw) solid var(--fg);
+      background: linear-gradient(
+        to right,
+        var(--accent) 0%,
+        var(--accent) var(--vol),
+        rgba(238, 242, 241, 0.9) var(--vol),
+        rgba(238, 242, 241, 0.9) 100%
+      );
+      box-shadow: inset 2px 2px 0 0 rgba(31, 41, 55, 0.14);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 12px;
+      border-radius: var(--r-full);
+      border: var(--bw) solid var(--fg);
+      background: linear-gradient(
+        to right,
+        var(--accent) 0%,
+        var(--accent) var(--vol),
+        rgba(238, 242, 241, 0.9) var(--vol),
+        rgba(238, 242, 241, 0.9) 100%
+      );
+      box-shadow: inset 2px 2px 0 0 rgba(31, 41, 55, 0.14);
+    }
+
+    /* Thumb */
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      margin-top: -8px;
+      border-radius: var(--r-full);
+      border: var(--bw) solid var(--fg);
+      background: var(--accent);
+      box-shadow: 2px 2px 0 0 var(--fg);
+      transition: transform 0.15s var(--ease-pop), box-shadow 0.15s var(--ease-pop);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--r-full);
+      border: var(--bw) solid var(--fg);
+      background: var(--accent);
+      box-shadow: 2px 2px 0 0 var(--fg);
+      transition: transform 0.15s var(--ease-pop), box-shadow 0.15s var(--ease-pop);
+    }
+
+    input[type="range"]:hover::-webkit-slider-thumb {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 0 var(--fg);
+    }
+
+    input[type="range"]:hover::-moz-range-thumb {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 0 var(--fg);
+    }
+
+    input[type="range"]:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 3px rgba(47, 111, 85, 0.28), 2px 2px 0 0 var(--fg);
     }
   </style>
 </head>
@@ -482,7 +557,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
           <span class="chip" title="Unit Serial Number">Serial: <span class="mono" id="serial">—</span></span>
           <span class="chip" id="statusChip" title="Connection status"><span class="dot disconnected" id="statusDot" aria-hidden="true"></span><span id="statusText">Connecting…</span></span>
           <span class="chip" title="Firmware version">Firmware: <span class="mono" id="firmware">—</span></span>
-          <!-- USB drive status chip -->
           <span class="chip" id="usbChip" title="USB drive status"><span class="dot warning" id="usbDot" aria-hidden="true"></span><span id="usbText">USB: checking…</span></span>
         </div>
       </div>
@@ -492,7 +566,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
       </div>
     </header>
 
-    <!-- USB warning banner (shown when drive not mounted) -->
     <div class="banner hidden" id="usbBanner" role="alert">
       <span class="dot warning" aria-hidden="true" style="flex:0 0 auto"></span>
       <span>USB drive not detected. Insert the drive and tap <strong>Retry</strong> — audio file list is unavailable until the drive is mounted.</span>
@@ -504,7 +577,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
       <section class="card span2">
         <div class="head">
           <h2>Weekly Schedule</h2>
-          <div class="hint">Tap an hour to assign audio</div>
+          <div class="hint">Tap a block to assign audio</div>
         </div>
         <div class="body">
           <div class="row" style="justify-content:space-between; align-items:flex-start">
@@ -570,7 +643,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
             </div>
           </div>
 
-          <!-- Drop zone (hidden while upload is in progress) -->
+          <!-- Drop zone -->
           <div id="uploadZoneWrap">
             <div class="uploadZone" id="uploadZone" role="button" tabindex="0"
                  aria-label="Upload audio file — tap or drag and drop">
@@ -581,7 +654,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
             </div>
           </div>
 
-          <!-- Progress (shown only during an active upload) -->
+          <!-- Progress -->
           <div class="uploadProgress" id="uploadProgress" role="status" aria-live="polite">
             <div class="up-name" id="upName">—</div>
             <div class="up-meta" id="upMeta">—</div>
@@ -619,6 +692,45 @@ const char PAGE[] PROGMEM = R"rawliteral(
           </table>
           <div class="tiny" style="margin-top:10px">
             Files are written directly to the USB drive. One upload at a time.
+          </div>
+        </div>
+      </section>
+
+      <!-- Do-Not-Play Dates (placed below Audio Library when scrolling down) -->
+      <section class="card span2" id="dnpSection">
+        <div class="head">
+          <h2>Do-Not-Play Dates</h2>
+          <div class="hint">Suppress playback on specific dates</div>
+        </div>
+        <div class="body">
+          <div class="row" style="align-items:flex-end">
+            <div style="flex:1; min-width:180px">
+              <label for="dnpDate">Date</label>
+              <input id="dnpDate" type="date" aria-label="Do-not-play date" />
+            </div>
+            <div style="flex:2; min-width:200px">
+              <label for="dnpNote">Reason / Note (optional)</label>
+              <input id="dnpNote" type="text" placeholder="e.g., Maintenance, closed area" aria-label="Do-not-play reason or note" />
+            </div>
+            <button class="btn primary" id="addDnp">Add Date</button>
+          </div>
+
+          <div class="hr"></div>
+
+          <table class="table" aria-label="Do-not-play dates">
+            <thead>
+              <tr>
+                <th style="width:24%">Date</th>
+                <th>Note</th>
+                <th style="width:18%">Action</th>
+              </tr>
+            </thead>
+            <tbody id="dnpTbody">
+              <tr><td colspan="3" class="tiny">No do-not-play dates configured.</td></tr>
+            </tbody>
+          </table>
+          <div class="tiny" style="margin-top:10px">
+            When a date matches an entry here, scheduled audio playback is muted for that calendar day.
           </div>
         </div>
       </section>
@@ -705,21 +817,20 @@ const char PAGE[] PROGMEM = R"rawliteral(
   <script>
     "use strict";
 
-    // ── Constants ──────────────────────────────────────────
     const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 
     let audioFiles = [];
     let schedule   = Array.from({length:7}, () => Array.from({length:96}, () => ""));
+    let doNotPlay  = [];
     let copiedDay  = null;
     let activeDay  = 0;
     let selectedFiles = new Set();
 
-    // modal state
     let modalMode    = null;
     let modalAudioId = null;
     let assignHour   = null;
 
-    let deviceTimeOffset = 0; // Difference between unit RTC and client time (ms)
+    let deviceTimeOffset = 0;
 
     let audioCtx = null;
     let gainNode = null;
@@ -814,6 +925,25 @@ const char PAGE[] PROGMEM = R"rawliteral(
       } catch (e) {
         console.warn("Web Audio API not supported:", e);
       }
+    }
+
+    function renderDnp() {
+      const tb = document.getElementById('dnpTbody');
+      if (!tb) return;
+      if (!doNotPlay.length) {
+        tb.innerHTML = `<tr><td colspan="3" class="tiny">No do-not-play dates configured.</td></tr>`;
+        return;
+      }
+
+      tb.innerHTML = doNotPlay.map((entry, idx) => `
+        <tr>
+          <td class="mono" style="font-weight:800">${escapeHtml(entry.date)}</td>
+          <td>${escapeHtml(entry.note || "—")}</td>
+          <td>
+            <button class="btn delete" data-dnp-idx="${idx}" title="Remove date">Remove</button>
+          </td>
+        </tr>
+      `).join("");
     }
 
     async function initDevice() {
@@ -919,7 +1049,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
         if (!res.ok) { console.warn("[loadConfig] HTTP", res.status); return; }
         const data = await res.json();
 
-        // Schedule: 7 days × 15 minute time slots (96 slots/day) of filename strings.
         if (Array.isArray(data.schedule)) {
           for (let d = 0; d < 7; d++) {
             const day = Array.isArray(data.schedule[d]) ? data.schedule[d] : [];
@@ -929,7 +1058,14 @@ const char PAGE[] PROGMEM = R"rawliteral(
           }
         }
 
+        if (Array.isArray(data.doNotPlay)) {
+          doNotPlay = data.doNotPlay
+            .filter(item => item && typeof item.date === "string")
+            .map(item => ({ date: item.date, note: typeof item.note === "string" ? item.note : "" }));
+        }
+
         renderHours();
+        renderDnp();
 
         const missingNames = new Set();
         for (let d = 0; d < 7; d++)
@@ -951,7 +1087,8 @@ const char PAGE[] PROGMEM = R"rawliteral(
       if (btn) { btn.textContent = "Saving…"; btn.disabled = true; }
 
       const payload = {
-        schedule: schedule.map(day => [...day])
+        schedule: schedule.map(day => [...day]),
+        doNotPlay: [...doNotPlay]
       };
 
       try {
@@ -961,7 +1098,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
           body:    JSON.stringify(payload)
         });
         if (!res.ok) throw new Error((await res.text().catch(() => "")) || "HTTP " + res.status);
-        toast("Schedule saved to device ✓");
+        toast("Schedule & dates saved ✓");
       } catch(e) {
         console.error("[saveConfig]", e);
         toast("Save failed: " + e.message);
@@ -1244,31 +1381,72 @@ const char PAGE[] PROGMEM = R"rawliteral(
       }
     }
 
-    async function deleteFiles(fileNames) {
-      if (!fileNames || fileNames.length === 0) return;
-      if (!confirm(`Are you sure you want to delete ${fileNames.length} file(s)?`)) return;
+	async function deleteFiles(fileNames) {
+		if (!fileNames || fileNames.length === 0) return;
+		if (!confirm(`Are you sure you want to delete ${fileNames.length} file(s)?`)) return;
 
-      try {
-        const res = await fetch("/delete", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ files: fileNames })
-        });
+		const isBatch = fileNames.length > 1;
+		const endpoint = isBatch ? "/delete-batch" : "/delete";
+		const payload = isBatch ? { filenames: fileNames } : { filename: fileNames[0] };
 
-        if (!res.ok) {
-          const err = await res.text().catch(() => "");
-          throw new Error(err || ("HTTP " + res.status));
+	try {
+		const res = await fetch(endpoint, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(payload)
+		});
+
+		if (!res.ok) {
+			const err = await res.text().catch(() => "");
+			throw new Error(err || ("HTTP " + res.status));
+		}	
+
+		toast(`Deleted ${fileNames.length} file(s)`);
+		fileNames.forEach(fn => selectedFiles.delete(fn));
+		await refreshFileList();
+		} catch (e) {
+		toast("Delete failed: " + e.message);
+		}
+	}
+    window.addEventListener('DOMContentLoaded', () => {
+
+      document.getElementById('addDnp').addEventListener('click', () => {
+        const dateInput = document.getElementById('dnpDate');
+        const noteInput = document.getElementById('dnpNote');
+        const dateVal = dateInput ? dateInput.value : "";
+        const noteVal = noteInput ? noteInput.value.trim() : "";
+
+        if (!dateVal) {
+          toast("Select a date first");
+          return;
         }
 
-        toast(`Deleted ${fileNames.length} file(s)`);
-        fileNames.forEach(fn => selectedFiles.delete(fn));
-        await refreshFileList();
-      } catch(e) {
-        toast("Delete failed: " + e.message);
-      }
-    }
+        const existingIdx = doNotPlay.findIndex(d => d.date === dateVal);
+        if (existingIdx >= 0) {
+          doNotPlay[existingIdx].note = noteVal;
+          toast("Updated date entry");
+        } else {
+          doNotPlay.push({ date: dateVal, note: noteVal });
+          doNotPlay.sort((a, b) => a.date.localeCompare(b.date));
+          toast("Added do-not-play date");
+        }
 
-    window.addEventListener('DOMContentLoaded', () => {
+        if (noteInput) noteInput.value = "";
+        renderDnp();
+      });
+
+      const dnpTbody = document.getElementById('dnpTbody');
+      if (dnpTbody) {
+        dnpTbody.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-dnp-idx]');
+          if (!btn) return;
+          const idx = Number(btn.dataset.dnpIdx);
+          if (!Number.isInteger(idx) || idx < 0 || idx >= doNotPlay.length) return;
+          doNotPlay.splice(idx, 1);
+          renderDnp();
+          toast("Removed date");
+        });
+      }
 
       const audioTbody = document.getElementById('audioTbody');
       if (audioTbody) {
@@ -1400,7 +1578,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
 
       document.getElementById('saveSchedule').addEventListener('click', saveConfig);
 
-      // ── Upload ────────────────────────────────────────────────
       let activeXhr = null;
 
       function fmtBytesTransfer(loaded, total) {
@@ -1554,30 +1731,40 @@ const char PAGE[] PROGMEM = R"rawliteral(
         if (e.target.id === 'modal') closeModal();
       });
 
-      const volumeSlider = document.getElementById('softwareVolume');
-      const volumeValue = document.getElementById('volumeValue');
+    const volumeSlider = document.getElementById('softwareVolume');
+		const volumeValue = document.getElementById('volumeValue');
 
-      if (volumeSlider) {
-        volumeSlider.addEventListener('input', (e) => {
-          const val = parseInt(e.target.value, 10);
+    if (volumeSlider) {
+    const syncSliderFill = (val) => {
+      const min = Number(volumeSlider.min || 1);
+      const max = Number(volumeSlider.max || 10);
+      const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+      volumeSlider.style.setProperty('--vol', `${pct}%`);
+    };
 
-          if (volumeValue) {
-            volumeValue.textContent = `${val}/10`;
-          }
+    syncSliderFill(parseInt(volumeSlider.value, 10));
 
-          const gainVal = val / 10;
+    volumeSlider.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      syncSliderFill(val);
 
-          if (gainNode && audioCtx) {
-            gainNode.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-          }
-
-          fetch('/volume', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ volume: val })
-          }).catch(err => console.warn("Failed to update volume on device", err));
-        });
+      if (volumeValue) {
+        volumeValue.textContent = `${val}/10`;
       }
+
+      const gainVal = val / 10;
+
+      if (gainNode && audioCtx) {
+        gainNode.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      }
+
+      fetch('/volume', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ volume: val })
+      }).catch(err => console.warn("Failed to update volume on device", err));
+    });
+  }
 
       const playerElement = document.getElementById('player');
       if (playerElement) {
@@ -1622,6 +1809,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
       });
 
       renderHours();
+      renderDnp();
       initDevice();
 
       renderDeviceClock();
