@@ -44,7 +44,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
       --ease-pop: cubic-bezier(0.34,1.56,0.64,1);
     }
     *{box-sizing:border-box}
-    html,body{margin:0}
+    html,body{margin:0; overflow-x:hidden;}
     body{
       font-family:var(--body);
       color:var(--fg);
@@ -70,7 +70,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
     a{color:inherit}
     .wrap{max-width:var(--max); margin:0 auto; padding:16px 12px 28px; position:relative;}
     header{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:10px 4px 14px; position:relative;}
-    .brand{display:flex; flex-direction:column; gap:8px;}
+    .brand{display:flex; flex-direction:column; gap:8px; min-width:0;}
     .title{display:flex; align-items:center; gap:12px;}
     h1{font-family:var(--heading); font-size:16px; line-height:1.15; margin:0; letter-spacing:.2px; font-weight:800;}
     .sub{font-size:12px; color:var(--mutedFg); line-height:1.25; max-width:54ch;}
@@ -114,7 +114,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
       font-weight:800;
     }
     main{display:grid; grid-template-columns:1fr; gap:14px;}
-    .card{background:var(--card); border:var(--bw) solid var(--fg); border-radius:var(--r-lg); box-shadow:var(--shadow-card); overflow:hidden; position:relative;}
+    .card{background:var(--card); border:var(--bw) solid var(--fg); border-radius:var(--r-lg); box-shadow:var(--shadow-card); overflow:hidden; position:relative; min-width:0;}
     .card.feature{box-shadow:var(--shadow-card-feature)}
     .card .head{
       display:flex; align-items:flex-end; justify-content:space-between; gap:10px;
@@ -124,7 +124,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
     }
     .card .head h2{margin:0; font-family:var(--heading); font-size:13px; letter-spacing:.2px; font-weight:800;}
     .card .head .hint{color:var(--mutedFg); font-size:12px;}
-    .card .body{padding:14px;}
+    .card .body{padding:14px; min-width:0;}
     .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
     .stack{display:flex; flex-direction:column; gap:8px;}
     label{font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--mutedFg); display:block; margin:0 0 6px;}
@@ -139,7 +139,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
     .btn{
       appearance:none; border:var(--bw) solid var(--fg); background:var(--card); color:var(--fg);
       padding:12px 14px; border-radius:var(--r-full); font-size:12px; font-weight:800; letter-spacing:.02em;
-      cursor:pointer; user-select:none; box-shadow:none;
+      cursor:pointer; user-select:none; box-shadow:none; white-space:nowrap;
       transition: transform .22s var(--ease-pop), box-shadow .22s var(--ease-pop), background .18s ease;
       min-height:48px;
     }
@@ -154,7 +154,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
     .btn.ghost{background:transparent; border-color:rgba(31,41,55,.35); box-shadow:none;}
     .btn:disabled{opacity:.45; pointer-events:none;}
 
-  
     /* Delete button style matching the theme design system */
     .btn.delete { background: rgba(180, 35, 24, 0.12); color: var(--bad); border-color: var(--bad); }
     .btn.delete:hover { background: rgba(180, 35, 24, 0.25); }
@@ -164,6 +163,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
       padding: 10px 14px;
       margin-bottom: 12px;
@@ -176,7 +176,8 @@ const char PAGE[] PROGMEM = R"rawliteral(
     .tiny{font-size:11px; color:var(--mutedFg); line-height:1.35;}
     .hr{height:0; border-top:var(--bw) dashed rgba(31,41,55,.35); margin:12px 0;}
     .table{width:100%; border-collapse:separate; border-spacing:0; border-radius:var(--r-lg); overflow:hidden; border:var(--bw) solid var(--fg); background:var(--card); box-shadow: 6px 6px 0 0 rgba(216,224,219,.95);}
-    .table th, .table td{padding:12px 12px; border-bottom:var(--bw) solid rgba(31,41,55,.12); font-size:12px; text-align:left; vertical-align:middle;}
+    .table th, .table td{padding:12px 12px; border-bottom:var(--bw) solid rgba(31,41,55,.12); font-size:12px; text-align:left; vertical-align:middle; min-width:0;}
+    .table td:nth-child(2){overflow-wrap:anywhere; word-break:break-word;}
     .table th{background:rgba(238,242,241,.85); color:var(--mutedFg); font-weight:800; letter-spacing:.06em; text-transform:uppercase; font-size:11px;}
     .table tr:last-child td{border-bottom:none}
     .seg{display:flex; gap:8px; flex-wrap:wrap; padding:10px; border-radius:var(--r-lg); border:var(--bw) solid var(--fg); background:rgba(238,242,241,.82); box-shadow: 6px 6px 0 0 rgba(216,224,219,.95);}
@@ -231,7 +232,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
     .pickItem .n{font-weight:800; font-size:12px; max-width:58vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
     .pickItem .m{font-size:11px; color:var(--mutedFg); font-family:var(--mono)}
     .pickItem .right{display:flex; align-items:center; gap:8px;}
-    .swatch{width:18px; height:18px; border-radius:var(--r-full); border:var(--bw) solid var(--fg);}
+    .swatch{width:18px; height:18px; border-radius:var(--r-full); border:var(--bw) solid var(--fg); flex:0 0 auto;}
     .swatch.v{background:rgba(47,111,85,.30)}
     .swatch.p{background:rgba(58,110,165,.28)}
     .swatch.y{background:rgba(183,121,74,.26)}
@@ -298,8 +299,8 @@ const char PAGE[] PROGMEM = R"rawliteral(
 
     @media (prefers-reduced-motion: reduce){*{transition:none !important; animation:none !important}}
     @media (min-width: 860px){
-      main{grid-template-columns: 1fr 1fr;}
-      .span2{grid-column:1 / span 2;}
+      main{grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);}
+      .span2{grid-column:1 / -1;}
       header{padding:12px 4px 18px;}
       h1{font-size:18px;}
       .hrow{grid-template-columns:76px 1fr;}
@@ -527,7 +528,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
             <div class="dayMeta">
               <div class="left">
                 <div class="d" id="dayTitle">Monday</div>
-                <div class="s" id="daySummary">24 blocks • 0 active</div>
+                <div class="s" id="daySummary">96 blocks • 0 active</div>
               </div>
               <div class="row" style="gap:8px">
                 <button class="btn secondary" id="fillNone">Clear</button>
@@ -535,13 +536,13 @@ const char PAGE[] PROGMEM = R"rawliteral(
               </div>
             </div>
             <div class="hours" id="hours"></div>
-            <div class="tiny">Each hour block can be silent or assigned to a file. Tap an hour to change its assignment.</div>
+            <div class="tiny">Each 15-minute block can be silent or assigned to a file. Tap a block to change its assignment.</div>
           </div>
         </div>
       </section>
 
       <!-- Audio Library -->
-      <section class="card">
+      <section class="card span2">
         <div class="head">
           <h2>Audio Library</h2>
           <div class="hint" id="libraryHint">Loading from device…</div>
@@ -549,25 +550,25 @@ const char PAGE[] PROGMEM = R"rawliteral(
         <div class="body">
 
           <!-- VOLUME SLIDER SECTION -->
-		<div class="stack" style="margin-bottom: 14px;">
-		<label for="softwareVolume">Software Gain / Volume</label>
-		<div class="row" style="gap: 12px;">
-			<input type="range" id="softwareVolume" min="1" max="10" step="1" value="10" list="volume-ticks" style="flex: 1;" />
-			<datalist id="volume-ticks">
-				<option value="1"></option>
-				<option value="2"></option>
-				<option value="3"></option>
-				<option value="4"></option>
-				<option value="5"></option>
-				<option value="6"></option>
-				<option value="7"></option>
-				<option value="8"></option>
-				<option value="9"></option>
-				<option value="10"></option>
-			</datalist>
-			<span id="volumeValue" class="mono" style="font-weight: 800; min-width: 40px;">10/10</span>
-			</div>
-		</div>
+          <div class="stack" style="margin-bottom: 14px;">
+            <label for="softwareVolume">Software Gain / Volume</label>
+            <div class="row" style="gap: 12px;">
+              <input type="range" id="softwareVolume" min="1" max="10" step="1" value="10" list="volume-ticks" style="flex: 1;" />
+              <datalist id="volume-ticks">
+                <option value="1"></option>
+                <option value="2"></option>
+                <option value="3"></option>
+                <option value="4"></option>
+                <option value="5"></option>
+                <option value="6"></option>
+                <option value="7"></option>
+                <option value="8"></option>
+                <option value="9"></option>
+                <option value="10"></option>
+              </datalist>
+              <span id="volumeValue" class="mono" style="font-weight: 800; min-width: 40px;">10/10</span>
+            </div>
+          </div>
 
           <!-- Drop zone (hidden while upload is in progress) -->
           <div id="uploadZoneWrap">
@@ -609,7 +610,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
                 <th style="width:8%"><input type="checkbox" id="headerSelectAll" style="width:auto;" /></th>
                 <th>File</th>
                 <th style="width:18%">Size</th>
-                <th style="width:25%">Actions</th>
+                <th style="width:28%">Actions</th>
               </tr>
             </thead>
             <tbody id="audioTbody">
@@ -619,39 +620,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
           <div class="tiny" style="margin-top:10px">
             Files are written directly to the USB drive. One upload at a time.
           </div>
-        </div>
-      </section>
-
-      <!-- Do-Not-Play Dates -->
-      <section class="card">
-        <div class="head">
-          <h2>Do-Not-Play Dates</h2>
-          <div class="hint">Overrides weekly schedule</div>
-        </div>
-        <div class="body">
-          <div class="row">
-            <div style="flex:1; min-width:170px">
-              <label for="dnpDate">Date</label>
-              <input id="dnpDate" type="date" />
-            </div>
-            <div style="flex:2; min-width:220px">
-              <label for="dnpNote">Note</label>
-              <input id="dnpNote" type="text" placeholder="e.g., graduation ceremony" maxlength="40" />
-            </div>
-            <button class="btn primary" id="addDnp">Add</button>
-          </div>
-          <div class="hr"></div>
-          <table class="table" aria-label="Do-not-play list">
-            <thead>
-              <tr>
-                <th style="width:28%">Date</th>
-                <th>Note</th>
-                <th style="width:18%">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="dnpTbody"></tbody>
-          </table>
-          <div class="tiny" style="margin-top:10px">Playback is blocked for the full day on listed dates.</div>
         </div>
       </section>
     </main>
@@ -713,7 +681,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
           <div class="kvs">
             <div class="kv">
               <div>
-                <div class="k">Hour</div>
+                <div class="k">Time Slot</div>
                 <div class="v"><span class="mono" id="aDay">—</span> • <span class="mono" id="aHour">—</span></div>
               </div>
               <span class="tag" id="aCurrent">—</span>
@@ -721,7 +689,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
           </div>
           <div class="hr"></div>
           <div class="pickList" id="pickList"></div>
-          <div class="tiny" style="margin-top:10px">Pick an audio file for this hour, or set it to silent.</div>
+          <div class="tiny" style="margin-top:10px">Pick an audio file for this block, or set it to silent.</div>
         </div>
       </div>
     </div>
@@ -740,26 +708,11 @@ const char PAGE[] PROGMEM = R"rawliteral(
     // ── Constants ──────────────────────────────────────────
     const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 
-    // ── State ─────────────────────────────────────────────
-    //
-    // audioFiles entries: { id, name, bytes, blobUrl }
-    //   id      — browser-only stable key for DOM/modal references
-    //   name    — actual filename on USB (e.g. "hawk.wav")
-    //   blobUrl — set only for browser-uploaded files; null for USB-only
-    //
-    // schedule[day][hour] = filename string (e.g. "hawk.wav") or "" for silent.
-    // Filenames are stored directly — no IDs — so they round-trip cleanly
-    // through config.json without any translation layer.
-    //
-    // doNotPlay entries: { id, date, note }
-    //   id is browser-only (for DOM keying); not persisted to config.
-    //
     let audioFiles = [];
     let schedule   = Array.from({length:7}, () => Array.from({length:96}, () => ""));
-    let doNotPlay  = [];
     let copiedDay  = null;
     let activeDay  = 0;
-    let selectedFiles = new Set(); //Needed for renderAudioTable(), deleteFiles()
+    let selectedFiles = new Set();
 
     // modal state
     let modalMode    = null;
@@ -768,14 +721,9 @@ const char PAGE[] PROGMEM = R"rawliteral(
 
     let deviceTimeOffset = 0; // Difference between unit RTC and client time (ms)
 
-    let audioCtx = null; //Needed for Software volume control bar 
+    let audioCtx = null;
     let gainNode = null;
 
-    // ── Helpers ───────────────────────────────────────────
-    /**
-    * Updates the visibility and item counter of the bulk action bar 
-    * based on how many files are currently selected in selectedFiles.
-    */
     function updateBulkBarVisibility() {
       const countLabel = document.getElementById('selectedCount');
       const count = selectedFiles.size;
@@ -786,83 +734,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
       updateBulkDeleteButton();
     }
 
-    /**
-    * Triggers audio playback on the SAMD51 DAC via an HTTP request.
-    * @param {string} filename - Name of the audio file to play.
-    */
-    async function playAudioFile(filename) {
-      try {
-        const response = await fetch(`/api/play?file=${encodeURIComponent(filename)}`, {
-          method: 'POST'
-        });
-
-        if (!response.ok) {
-          throw new Error(`Server returned ${response.status}`);
-        }
-        console.log(`Playback started for: ${filename}`);
-      } catch (error) {
-        console.error(`Failed to play ${filename}:`, error);
-        alert(`Could not start playback for ${filename}`);
-      }
-    }
-
-    /**
-    * Deletes a single audio file from the microcontroller storage.
-    * @param {string} filename - Name of the audio file to delete.
-    */
-    async function deleteSingleFile(filename) {
-      if (!confirm(`Are you sure you want to delete "${filename}"?`)) {
-        return;
-      }
-
-      try {
-        const response = await fetch(`/api/delete?file=${encodeURIComponent(filename)}`, {
-          method: 'DELETE'
-        });
-
-        if (!response.ok) {
-          throw new Error(`Server returned ${response.status}`);
-        }
-
-        // Clean up state
-        selectedFiles.delete(filename);
-        updateBulkBarVisibility();
-
-        // Refresh file list from SAMD51
-        if (typeof refreshFileList === 'function') {
-          refreshFileList();
-        }
-      } catch (error) {
-        console.error(`Failed to delete ${filename}:`, error);
-        alert(`Error deleting file: ${filename}`);
-      }
-    }
-
-    /**
-    * Deletes all currently selected files (for use with bulk action bar button).
-    */
-    async function deleteSelectedFiles(filenames) {
-      try {
-        const res = await fetch("/api/delete-batch", {
-          method: "POST", // or "DELETE" depending on your API route
-          headers: { 
-            "Content-Type": "application/json" 
-          },
-          body: JSON.stringify({ files: filenames })
-        });
-    
-        if (!res.ok) {
-          const errText = await res.text();
-          console.error("Delete failed:", errText);
-          return;
-        }
-    
-      console.log("Files deleted successfully");
-      } catch (err) {
-        console.error("Network error:", err);
-      }
-    }
-	
     function cryptoRandomId() {
       try {
         return ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
@@ -886,6 +757,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
       const mm = totalMinutes % 60;
       return String(hh).padStart(2,'0') + ":" + String(mm).padStart(2,'0');
     }
+
     function nowIsoLocal() {
       const d = new Date();
       const tz = -d.getTimezoneOffset();
@@ -897,12 +769,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
              String(d.getHours()).padStart(2,'0')+":"+
              String(d.getMinutes()).padStart(2,'0')+":"+
              String(d.getSeconds()).padStart(2,'0')+sign+hh+":"+mm;
-    }
-
-    function isoDateLocalOffset(days) {
-      const d = new Date();
-      d.setDate(d.getDate() + days);
-      return d.toISOString().slice(0,10);
     }
 
     function toast(msg) {
@@ -921,16 +787,10 @@ const char PAGE[] PROGMEM = R"rawliteral(
         .replaceAll('"','&quot;').replaceAll("'",'&#039;');
     }
 
-    // ── Audio file lookup helpers ──────────────────────────
-    // Two separate lookups: by filename (the persistent key used in
-    // schedule slots) and by browser id (used only in the Test modal).
     function findAudioByName(name) { return audioFiles.find(a => a.name === name) || null; }
     function findAudioById(id)     { return audioFiles.find(a => a.id   === id)   || null; }
-
-    // Returns true if a slot has a filename but that file isn't on USB
     function isMissing(filename) { return !!filename && !findAudioByName(filename); }
 
-    // Schedule slot display helpers — work with filenames, not IDs
     function fileLabel(filename) {
       if (!filename) return "(silent)";
       return filename;
@@ -945,8 +805,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
 
     function swatchClass(i) { return ["v","p","y","g"][i % 4]; }
 
-    // ── Software Volume Control Setup ─────────────────────
-      function initWebAudio() {
+    function initWebAudio() {
       if (audioCtx) return;
       try {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -957,16 +816,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
       }
     }
 
-    // ── Device init sequence ──────────────────────────────
-    //
-    // Three-step chain on page load:
-    // 1. GET /settings  → serial, firmware, usbMounted, time
-    // 2. GET /files     → audio file list
-    // 3. GET /config    → schedule + doNotPlay
-    //    (must come after /files so missing-file detection works)
-    //
     async function initDevice() {
-      // Step 1: settings
       try {
         const res  = await fetch("/settings");
         const data = await res.json();
@@ -983,7 +833,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
 
         updateUsbStatus(data.usbMounted === true);
 
-        // If device sent current time, pre-fill the manual time fields
         if (data.time) {
           const unitTime = new Date(data.time).getTime();
           const localTime = Date.now();
@@ -995,17 +844,12 @@ const char PAGE[] PROGMEM = R"rawliteral(
         }
       } catch(e) {
         console.warn("[initDevice] /settings failed:", e);
-        // Connection check will update the status chip separately
       }
 
-      // Step 2: file list
       await refreshFileList();
-
-      // Step 3: persisted config (schedule + do-not-play)
       await loadConfig();
     }
 
-    // ── USB status helpers ────────────────────────────────
     function updateUsbStatus(mounted) {
       const dot    = document.getElementById('usbDot');
       const text   = document.getElementById('usbText');
@@ -1023,12 +867,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
       }
     }
 
-    // ── File list fetch ───────────────────────────────────
-    //
-    // Fetches /files, merges result into audioFiles array.
-    // Keeps any browser-uploaded entries (blobUrl != null) so
-    // they aren't lost on refresh.
-    //
     async function refreshFileList() {
       const hint = document.getElementById('libraryHint');
       if (hint) hint.textContent = "Loading from device…";
@@ -1037,9 +875,8 @@ const char PAGE[] PROGMEM = R"rawliteral(
         const res = await fetch("/files");
 
         if (res.status === 503) {
-          // USB not mounted
           updateUsbStatus(false);
-          audioFiles = audioFiles.filter(a => a.blobUrl); // keep uploads only
+          audioFiles = audioFiles.filter(a => a.blobUrl);
           renderAudioTable();
           if (hint) hint.textContent = "USB drive not mounted";
           return;
@@ -1047,13 +884,9 @@ const char PAGE[] PROGMEM = R"rawliteral(
 
         if (!res.ok) throw new Error("HTTP " + res.status);
 
-        const files = await res.json(); // [ { name, bytes }, … ]
+        const files = await res.json();
 
-        // Build new list:
-        // - Start with USB files from device (no blobUrl)
-        // - Append any browser-uploaded files that aren't already there
         const usbFiles = files.map(f => {
-          // Preserve existing id if we already have this filename
           const existing = audioFiles.find(a => a.name === f.name);
           return {
             id:      existing ? existing.id : cryptoRandomId(),
@@ -1070,7 +903,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
         audioFiles = [...usbFiles, ...browserOnly];
         updateUsbStatus(true);
         renderAudioTable();
-        renderHours(); // refresh schedule display in case file names changed
+        renderHours();
 
         if (hint) hint.textContent = `${usbFiles.length} file${usbFiles.length !== 1 ? "s" : ""} on device`;
 
@@ -1080,17 +913,13 @@ const char PAGE[] PROGMEM = R"rawliteral(
       }
     }
 
-    // ── Config load ───────────────────────────────────────
-    // Fetches /config and populates schedule + doNotPlay.
-    // Must run after refreshFileList() so isMissing() has data.
     async function loadConfig() {
       try {
         const res = await fetch("/config");
         if (!res.ok) { console.warn("[loadConfig] HTTP", res.status); return; }
         const data = await res.json();
 
-        // Schedule: 7 days × 24 hours of filename strings.
-        // Pad with "" if device returned fewer entries (e.g. first boot).
+        // Schedule: 7 days × 15 minute time slots (96 slots/day) of filename strings.
         if (Array.isArray(data.schedule)) {
           for (let d = 0; d < 7; d++) {
             const day = Array.isArray(data.schedule[d]) ? data.schedule[d] : [];
@@ -1100,21 +929,12 @@ const char PAGE[] PROGMEM = R"rawliteral(
           }
         }
 
-        // Do-not-play: regenerate browser-side ids (not persisted).
-        if (Array.isArray(data.doNotPlay)) {
-          doNotPlay = data.doNotPlay
-            .filter(x => x.date)
-            .map(x => ({ id: cryptoRandomId(), date: x.date, note: x.note ?? "" }));
-        }
-
         renderHours();
-        renderDnp();
 
-        // Warn if any scheduled slots reference files not currently on USB
         const missingNames = new Set();
         for (let d = 0; d < 7; d++)
-          for (let h = 0; h < 24; h++) {
-            const fn = schedule[d][h];
+          for (let s = 0; s < 96; s++) {
+            const fn = schedule[d][s];
             if (fn && isMissing(fn)) missingNames.add(fn);
           }
         if (missingNames.size > 0)
@@ -1126,18 +946,12 @@ const char PAGE[] PROGMEM = R"rawliteral(
       }
     }
 
-    // ── Config save ───────────────────────────────────────
-    // Serializes current schedule + doNotPlay and POSTs to /config.
-    // Triggered only when the user taps Save.
     async function saveConfig() {
       const btn = document.getElementById('saveSchedule');
       if (btn) { btn.textContent = "Saving…"; btn.disabled = true; }
 
-      // Build payload — filenames only, no browser-side IDs.
-      // doNotPlay drops the browser id since it isn't meaningful on device.
       const payload = {
-        schedule:  schedule.map(day => [...day]),
-        doNotPlay: doNotPlay.map(({ date, note }) => ({ date, note }))
+        schedule: schedule.map(day => [...day])
       };
 
       try {
@@ -1156,14 +970,12 @@ const char PAGE[] PROGMEM = R"rawliteral(
       }
     }
 
-    // Update renderDeviceClock():
     function renderDeviceClock() {
       const elClock = document.getElementById('deviceClock');
       const elNow   = document.getElementById('deviceNow');
       if (!elClock || !elNow) return;
 
-      // Adjusted time calculated with unit offset
-      const d = new Date(Date.now() + deviceTimeOffset); 
+      const d = new Date(Date.now() + deviceTimeOffset);
       const hh = String(d.getHours()).padStart(2,'0');
       const mm = String(d.getMinutes()).padStart(2,'0');
       const ss = String(d.getSeconds()).padStart(2,'0');
@@ -1171,11 +983,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
       elNow.textContent   = d.toISOString();
     }
 
-    // ── Device playback request ───────────────────────────
-    // POSTs to /play with a filename. The device immediately starts
-    // playback, interrupting any currently playing audio.
-    // Used by both the Test button in the audio library table and
-    // the Play button in the hour-assign modal.
     async function requestPlay(filename) {
       try {
         const res = await fetch("/play", {
@@ -1195,20 +1002,20 @@ const char PAGE[] PROGMEM = R"rawliteral(
     }
 
     async function requestStop() {
-    try {
-      const res = await fetch("/stop", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" }
-      });
-      if (!res.ok) {
-        const msg = await res.text().catch(() => "");
-        toast("Stop failed: " + (msg || "HTTP " + res.status));
-        return;
+      try {
+        const res = await fetch("/stop", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" }
+        });
+        if (!res.ok) {
+          const msg = await res.text().catch(() => "");
+          toast("Stop failed: " + (msg || "HTTP " + res.status));
+          return;
+        }
+        toast("Playback stopped");
+      } catch(e) {
+        toast("Stop error: " + e.message);
       }
-      toast("Playback stopped");
-    } catch(e) {
-      toast("Stop error: " + e.message);
-    }
     }
 
     function renderAudioTable() {
@@ -1216,9 +1023,10 @@ const char PAGE[] PROGMEM = R"rawliteral(
       if (!tb) return;
       if (!audioFiles.length) {
         tb.innerHTML = `<tr><td colspan="4" class="tiny">No audio files found on USB drive.</td></tr>`;
+        updateBulkDeleteButton();
         return;
       }
-      
+
       tb.innerHTML = audioFiles.map((a, idx) => {
         const sw = swatchClass(idx);
         const isChecked = selectedFiles.has(a.name) ? "checked" : "";
@@ -1257,23 +1065,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
       }
     }
 
-    function renderDnp() {
-      const tb = document.getElementById('dnpTbody');
-      if (!tb) return;
-      if (!doNotPlay.length) {
-        tb.innerHTML = `<tr><td colspan="3" class="tiny">No special dates added.</td></tr>`;
-        return;
-      }
-      const sorted = [...doNotPlay].sort((a,b) => a.date.localeCompare(b.date));
-      tb.innerHTML = sorted.map(x => `
-        <tr>
-          <td class="mono" style="font-weight:800">${escapeHtml(x.date)}</td>
-          <td>${escapeHtml(x.note || "(no note)")}</td>
-          <td><button class="btn bad" data-act="dnpdel" data-id="${escapeHtml(x.id)}">Remove</button></td>
-        </tr>
-      `).join("");
-    }
-
     function renderDayHeader() {
       const t = document.getElementById('dayTitle');
       const s = document.getElementById('daySummary');
@@ -1306,14 +1097,13 @@ const char PAGE[] PROGMEM = R"rawliteral(
               </div>
               <span class="tag ${tagClass}">${tagText}</span>
             </div>
-            </div>
-          `);
+          </div>
+        `);
       }
       box.innerHTML = rows.join("");
       renderDayHeader();
     }
 
-    // ── Modal ─────────────────────────────────────────────
     function showModal(mode) {
       modalMode = mode;
       document.getElementById('panelTest').style.display   = (mode === 'test')   ? 'block' : 'none';
@@ -1336,7 +1126,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
       modalMode = modalAudioId = assignHour = null;
     }
 
-    // Player uses browser-side id to find blobUrl (only browser-uploaded files have one)
     function setPlayerFromAudioId(id) {
       const player = document.getElementById('player');
       if (!player) return;
@@ -1344,17 +1133,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
       const a = id ? findAudioById(id) : null;
       if (a && a.blobUrl) { player.src = a.blobUrl; player.load(); }
       else { player.removeAttribute('src'); player.load(); }
-    }
-
-    function openModalForAudioTest(id) {
-      const a = findAudioById(id);
-      if (!a) { toast('File not found'); return; }
-      modalAudioId = id;
-      document.getElementById('modalTitle').textContent = "Test Audio";
-      document.getElementById('mName').textContent = a.name;
-      document.getElementById('mSize').textContent = fmtBytes(a.bytes);
-      setPlayerFromAudioId(id);
-      showModal('test');
     }
 
     function openModalForTime() {
@@ -1366,7 +1144,7 @@ const char PAGE[] PROGMEM = R"rawliteral(
     function openModalForHourAssign(day, hour) {
       assignHour = { day, hour };
       const currentFilename = schedule[day][hour];
-      document.getElementById('modalTitle').textContent = "Assign Hour";
+      document.getElementById('modalTitle').textContent = "Assign Time Slot";
       document.getElementById('aDay').textContent  = DAYS[day].slice(0,3);
       document.getElementById('aHour').textContent = slotLabel(hour);
       const aCur    = document.getElementById('aCurrent');
@@ -1374,7 +1152,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
       aCur.textContent = !currentFilename ? "Silent" : missing ? "Missing" : "Set";
       aCur.className   = "tag" + (!currentFilename ? " silent" : missing ? " missing" : "");
       renderPickList(currentFilename);
-      // Player: look up by name to get the id, then pass to setPlayer
       const a = currentFilename ? findAudioByName(currentFilename) : null;
       setPlayerFromAudioId(a ? a.id : null);
       showModal('assign');
@@ -1383,14 +1160,12 @@ const char PAGE[] PROGMEM = R"rawliteral(
     function renderPickList(selectedFilename) {
       const list = document.getElementById('pickList');
       if (!list) return;
-      // Silent option always first
       const items = [`
         <div class="pickItem" role="button" tabindex="0" data-pick="" aria-label="Set silent">
           <div><div class="n">(silent)</div><div class="m">No playback</div></div>
           <div class="right"><span class="tag silent">Silent</span></div>
         </div>
       `];
-      // Available files from USB — data-pick stores filename directly
       audioFiles.forEach((a, idx) => {
         const sw    = swatchClass(idx);
         const isSel = a.name === selectedFilename;
@@ -1409,8 +1184,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
           </div>
         `);
       });
-      // If the current slot references a missing file, show it as a
-      // grayed-out warning entry so the user can see what was there
       if (selectedFilename && isMissing(selectedFilename)) {
         items.push(`
           <div class="pickItem" style="opacity:.55; cursor:not-allowed"
@@ -1426,7 +1199,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
       list.innerHTML = items.join("");
     }
 
-    // ── Connection check ──────────────────────────────────
     async function checkConnection() {
       const dot  = document.getElementById('statusDot');
       const text = document.getElementById('statusText');
@@ -1445,10 +1217,8 @@ const char PAGE[] PROGMEM = R"rawliteral(
       }
     }
 
-    // ── Time sync ─────────────────────────────────────────
     async function syncTime() {
       const now = new Date();
-      // Pre-fill manual fields
       document.getElementById('dtDate').value =
         now.getFullYear() + "-" +
         String(now.getMonth()+1).padStart(2,'0') + "-" +
@@ -1498,16 +1268,13 @@ const char PAGE[] PROGMEM = R"rawliteral(
       }
     }
 
-    // ── Wiring ────────────────────────────────────────────
     window.addEventListener('DOMContentLoaded', () => {
 
-      // Consolidated Event Delegation for Table Row Actions
       const audioTbody = document.getElementById('audioTbody');
       if (audioTbody) {
         audioTbody.addEventListener('click', (e) => {
           const target = e.target;
 
-          // 1. Row Checkbox Toggle
           if (target.classList.contains('file-select-cb')) {
             const filename = target.dataset.name;
             if (target.checked) {
@@ -1519,7 +1286,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
             return;
           }
 
-          // 2. Play / Test Button Click
           const testBtn = target.closest('button[data-act="test"]');
           if (testBtn) {
             const filename = testBtn.dataset.name;
@@ -1527,7 +1293,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
             return;
           }
 
-          // 3. Delete Button Click
           const deleteBtn = target.closest('button[data-act="delete"]');
           if (deleteBtn) {
             const filename = deleteBtn.dataset.name;
@@ -1535,9 +1300,8 @@ const char PAGE[] PROGMEM = R"rawliteral(
             return;
           }
         });
-      } 
+      }
 
-      // Header Select All Toggle
       const headerSelectAll = document.getElementById('headerSelectAll');
       if (headerSelectAll) {
         headerSelectAll.addEventListener('change', e => {
@@ -1553,7 +1317,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
         });
       }
 
-      // Selection Checkbox Handler
       const selectAllCb = document.getElementById('selectAllFiles');
       if (selectAllCb) {
         selectAllCb.addEventListener('change', e => {
@@ -1568,7 +1331,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
         });
       }
 
-      // Delete Selected Action
       const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
       if (deleteSelectedBtn) {
         deleteSelectedBtn.addEventListener('click', () => {
@@ -1576,7 +1338,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
         });
       }
 
-      // Day tabs
       document.querySelectorAll('.seg button').forEach(btn => {
         btn.addEventListener('click', () => {
           activeDay = Number(btn.dataset.day);
@@ -1586,7 +1347,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
         });
       });
 
-      // Hour assign
       document.getElementById('hours').addEventListener('click', e => {
         const a = e.target.closest('.assign');
         if (!a) return;
@@ -1601,21 +1361,18 @@ const char PAGE[] PROGMEM = R"rawliteral(
         }
       });
 
-      // Pick list — data-pick now contains the filename (or "" for silent)
       document.getElementById('pickList').addEventListener('click', e => {
         const item = e.target.closest('.pickItem[data-pick]');
         if (!item || !assignHour) return;
-        const pickedName = item.dataset.pick; // filename or "" for silent
+        const pickedName = item.dataset.pick;
         schedule[assignHour.day][assignHour.hour] = pickedName;
         renderHours();
         renderPickList(pickedName);
-        // Update player — look up by name to get id for blobUrl
         const a = pickedName ? findAudioByName(pickedName) : null;
         setPlayerFromAudioId(a ? a.id : null);
-        toast(pickedName ? 'Hour updated' : 'Hour set to silent');
+        toast(pickedName ? 'Block updated' : 'Block set to silent');
       });
 
-      // Copy/paste day
       document.getElementById('copyDay').addEventListener('click', () => {
         copiedDay = [...schedule[activeDay]];
         toast(`Copied ${DAYS[activeDay]}`);
@@ -1627,14 +1384,12 @@ const char PAGE[] PROGMEM = R"rawliteral(
         toast(`Pasted into ${DAYS[activeDay]}`);
       });
 
-      // Fill helpers
       document.getElementById('fillNone').addEventListener('click', () => {
         schedule[activeDay] = schedule[activeDay].map(() => "");
         renderHours();
         toast('Cleared day');
       });
       document.getElementById('fillDefault').addEventListener('click', () => {
-        // Fill uses filename directly (not id)
         const firstName = audioFiles[0]?.name || "";
         const arr       = Array.from({length:96}, () => "");
         for (let s=24; s<=79; s++) arr[s] = firstName;
@@ -1643,16 +1398,10 @@ const char PAGE[] PROGMEM = R"rawliteral(
         toast('Filled day');
       });
 
-      // Save button — POSTs full schedule + doNotPlay to /config
       document.getElementById('saveSchedule').addEventListener('click', saveConfig);
 
       // ── Upload ────────────────────────────────────────────────
-      //
-      // Uses XMLHttpRequest (not fetch) so we get xhr.upload.onprogress.
-      // Files are sent as multipart/form-data — the Arduino parses the
-      // boundary and streams bytes directly to the USB filesystem.
-      //
-      let activeXhr = null;  // track in-flight upload for cancel
+      let activeXhr = null;
 
       function fmtBytesTransfer(loaded, total) {
         return fmtBytes(loaded) + " / " + fmtBytes(total);
@@ -1661,7 +1410,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
       function startUpload(file) {
         if (!file) return;
 
-        // Guard: only audio extensions
         const allowed = ['.wav','.mp3','.ogg','.flac','.aac'];
         const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
         if (!allowed.includes(ext)) {
@@ -1669,14 +1417,12 @@ const char PAGE[] PROGMEM = R"rawliteral(
           return;
         }
 
-        // Guard: USB must be mounted
         const usbDot = document.getElementById('usbDot');
         if (usbDot && usbDot.classList.contains('warning')) {
           toast('USB drive not ready');
           return;
         }
 
-        // Show progress, hide drop zone
         document.getElementById('uploadZoneWrap').style.display  = 'none';
         document.getElementById('uploadProgress').classList.add('show');
         document.getElementById('upName').textContent = file.name;
@@ -1689,7 +1435,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
         const xhr = new XMLHttpRequest();
         activeXhr = xhr;
 
-        // Progress
         xhr.upload.addEventListener('progress', e => {
           if (!e.lengthComputable) return;
           const pct = Math.round((e.loaded / e.total) * 100);
@@ -1697,7 +1442,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
           document.getElementById('upMeta').textContent = fmtBytesTransfer(e.loaded, e.total) + ' — ' + pct + '%';
         });
 
-        // Done
         xhr.addEventListener('load', async () => {
           activeXhr = null;
           resetUploadUI();
@@ -1706,13 +1450,11 @@ const char PAGE[] PROGMEM = R"rawliteral(
             toast('Upload complete — refreshing file list…');
             await refreshFileList();
           } else {
-            // Try to surface the error message the Arduino sent
             const msg = xhr.responseText ? xhr.responseText.trim() : ('Error ' + xhr.status);
             toast('Upload failed: ' + msg);
           }
         });
 
-        // Network error / timeout
         xhr.addEventListener('error', () => {
           activeXhr = null;
           resetUploadUI();
@@ -1724,14 +1466,12 @@ const char PAGE[] PROGMEM = R"rawliteral(
           toast('Upload timed out');
         });
 
-        // Abort (cancel button)
         xhr.addEventListener('abort', () => {
           activeXhr = null;
           resetUploadUI();
           toast('Upload cancelled');
         });
 
-        // 120 s timeout — large files over WiFi AP take time
         xhr.timeout = 120000;
         xhr.open('POST', '/upload');
         xhr.send(formData);
@@ -1741,17 +1481,14 @@ const char PAGE[] PROGMEM = R"rawliteral(
         document.getElementById('uploadZoneWrap').style.display  = '';
         document.getElementById('uploadProgress').classList.remove('show');
         document.getElementById('progressFill').style.width = '0%';
-        // Reset the file input so the same file can be re-selected
         document.getElementById('filePick').value = '';
       }
 
-      // File input change
       document.getElementById('filePick').addEventListener('change', e => {
         const file = e.target.files[0];
         if (file) startUpload(file);
       });
 
-      // Drag-and-drop on the upload zone
       const uploadZone = document.getElementById('uploadZone');
       uploadZone.addEventListener('dragover', e => {
         e.preventDefault();
@@ -1765,36 +1502,12 @@ const char PAGE[] PROGMEM = R"rawliteral(
         if (file) startUpload(file);
       });
 
-      // Cancel button
       document.getElementById('cancelUpload').addEventListener('click', () => {
         if (activeXhr) activeXhr.abort();
       });
 
-      // Do-not-play
-      document.getElementById('addDnp').addEventListener('click', () => {
-        const date = document.getElementById('dnpDate').value;
-        const note = document.getElementById('dnpNote').value.trim();
-        if (!date) { toast('Pick a date'); return; }
-        if (doNotPlay.some(x => x.date === date)) { toast('Date already added'); return; }
-        doNotPlay.push({ id: cryptoRandomId(), date, note });
-        document.getElementById('dnpDate').value = "";
-        document.getElementById('dnpNote').value = "";
-        renderDnp();
-        toast('Added date');
-      });
-      document.getElementById('dnpTbody').addEventListener('click', e => {
-        const btn = e.target.closest('button');
-        if (!btn || btn.dataset.act !== 'dnpdel') return;
-        doNotPlay = doNotPlay.filter(x => x.id !== btn.dataset.id);
-        renderDnp();
-        toast('Removed');
-      });
-
-      // Retry USB
       document.getElementById('retryUsb').addEventListener('click', async () => {
         toast('Checking USB drive…');
-        // Ask the device to re-attempt mounting the USB drive,
-        // then refresh the file list and config if it succeeded.
         try {
           const res  = await fetch('/mountusb', { method: 'POST' });
           const data = await res.json();
@@ -1811,7 +1524,6 @@ const char PAGE[] PROGMEM = R"rawliteral(
         }
       });
 
-      // Time controls
       document.getElementById('syncLocal').addEventListener('click', syncTime);
       document.getElementById('applyTime').addEventListener('click', async () => {
         const date = document.getElementById('dtDate').value;
@@ -1831,40 +1543,34 @@ const char PAGE[] PROGMEM = R"rawliteral(
         }
       });
 
-      // Open time modal
       const openTime = document.getElementById('openTime');
       openTime.addEventListener('click', openModalForTime);
       openTime.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModalForTime(); }
       });
 
-      // Modal controls
       document.getElementById('modalClose').addEventListener('click', closeModal);
       document.getElementById('modal').addEventListener('click', e => {
         if (e.target.id === 'modal') closeModal();
       });
 
-      // ── Software Volume Slider & Player Routing ───────────
       const volumeSlider = document.getElementById('softwareVolume');
       const volumeValue = document.getElementById('volumeValue');
-      
-		if (volumeSlider) {
+
+      if (volumeSlider) {
         volumeSlider.addEventListener('input', (e) => {
           const val = parseInt(e.target.value, 10);
-    
-          // Update display text to show the 1-10 value
+
           if (volumeValue) {
             volumeValue.textContent = `${val}/10`;
           }
-    
-          // Map 1-10 to a gain float between 0.1 and 1.0 (for browser preview)
+
           const gainVal = val / 10;
-    
+
           if (gainNode && audioCtx) {
             gainNode.gain.setValueAtTime(gainVal, audioCtx.currentTime);
           }
 
-          // Send volume change to the Arduino backend hardware
           fetch('/volume', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1892,52 +1598,36 @@ const char PAGE[] PROGMEM = R"rawliteral(
         });
       }
 
-      // Play button: behaviour depends on which modal panel is open.
-      // - 'assign' panel: play the file assigned to the current hour slot,
-      //   or show a notification if the slot is silent.
-      // - 'test' panel: retained for legacy browser-upload preview path,
-      //   but now also falls through to requestPlay if no blobUrl.
       document.getElementById('modalPlay').addEventListener('click', () => {
         if (modalMode === 'assign') {
-          // Play the file assigned to the hour currently open in the modal
           const filename = assignHour
             ? schedule[assignHour.day][assignHour.hour]
             : "";
           if (!filename) {
-            toast("No audio file selected for this hour.");
+            toast("No audio file selected for this block.");
             return;
           }
           requestPlay(filename);
           return;
         }
-        // Legacy path: browser-upload preview via HTML audio element
         const player = document.getElementById('player');
         if (!player || !player.src) { toast('No preview (USB-only file)'); return; }
         player.play().catch(() => toast('Playback blocked'));
       });
 
       document.getElementById('modalStop').addEventListener('click', () => {
-        // Stop local browser preview player if active
         const player = document.getElementById('player');
         if (player) { player.pause(); player.currentTime = 0; }
-
-        // Send stop command to device hardware
-      requestStop();
+        requestStop();
       });
 
-      // Initial render (empty state while loading)
       renderHours();
-      renderDnp();
-
-      // Device init
       initDevice();
 
-      // Clock tick
       renderDeviceClock();
       setInterval(renderDeviceClock, 1000);
     });
 
-    // Connection polling
     checkConnection();
     setInterval(checkConnection, 3000);
   </script>
