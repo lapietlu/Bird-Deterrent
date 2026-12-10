@@ -1183,6 +1183,8 @@ const char PAGE[] PROGMEM = R"rawliteral(
               <div class="row" style="gap:8px">
                 <button class="btn secondary" data-act="test" data-name="${escapeHtml(a.name)}"
                   title="Play this file on the device immediately">Test</button>
+                <button class="btn ghost" data-act="stop" data-name="${escapeHtml(a.name)}"
+                  title="Stop playback on the device">Stop</button>
                 <button class="btn delete" data-act="delete" data-name="${escapeHtml(a.name)}"
                   title="Delete this file from USB drive">Delete</button>
               </div>
@@ -1468,6 +1470,12 @@ const char PAGE[] PROGMEM = R"rawliteral(
           if (testBtn) {
             const filename = testBtn.dataset.name;
             requestPlay(filename);
+            return;
+          }
+
+          const stopBtn = target.closest('button[data-act="stop"]');
+          if (stopBtn) {
+            requestStop();
             return;
           }
 
