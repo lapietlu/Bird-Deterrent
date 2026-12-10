@@ -5,13 +5,11 @@
 //         Arduino_AdvancedAnalog 
 // ============================================================
 
-// Last updated by Dan Burns, 10/21/2026
-// Refactored loadScheduleFromConfig() to prevent heap exhaustion (Out of Memory / OOM).
-// Allocates temporary heap buffer to read raw config.json file from USB storage.
-// Parses JSON contents into DynamicJsonDocument and immediately frees raw file buffer (free(buf)) to reclaim RAM.
-// Populates scheduleMatrix[7][96] (15-minute slot intervals) safely without exceeding available heap memory.
-// Added batch delete support (/delete-batch) for efficient multi-file management from the web UI.
-// Fixed and verified stop playback functionality via the website control panel.
+// Last updated by Dan Burns, 12/10/2026
+// Fixed loop index and bounds bugs in loadScheduleFromConfig() (matrix clear indexing and day array slot bounds) plus added file read size validation.
+// Replaced raw strstr date matching in checkSchedule() with structured ArduinoJson parsing of doNotPlay entries to prevent false matches.
+// Added detailed Serial framing, file byte, and drain diagnostics to handleUpload() to verify multipart FormData byte alignment.
+// Updated web UI deleteFiles() to route multi-file selections to POST /delete-batch while keeping single-file deletes on POST /delete.
 
 // Keywords:
 // UPDATE: Temporary values, update before final version
@@ -603,8 +601,6 @@ void handlePostConfig(WiFiClient& client, const String& body) {
 // genuinely dry, using a per-byte activity watchdog.
 
 void handleUpload(WiFiClient& client, const String& contentType, long contentLength) {
-
-  // 1. Extract boundary ────────────────────────────────────
   int bPos = contentType.indexOf("boundary=");
   if (bPos < 0) { sendText(client, 400, "Missing boundary"); return; }
   String boundary = "--" + contentType.substring(bPos + 9);
@@ -615,36 +611,31 @@ void handleUpload(WiFiClient& client, const String& contentType, long contentLen
 
   if (!usbMounted) { sendText(client, 503, "USB not mounted"); return; }
 
-  // 2. Read part-headers, measure framing overhead ─────────
-  //
-  // We count every byte consumed here so we can subtract from
-  // contentLength to get the exact file byte count.
-
   int framingBytes = 0;
 
-  // Opening boundary line: "--boundary\r\n"
-  // (parseRequest left the stream right after the HTTP blank line,
-  //  so the next thing in the stream IS the opening boundary line)
+  // 1. Opening boundary line
   {
     String line;
     if (!readLine(client, line)) { sendText(client, 408, "Timeout on boundary line"); return; }
+    Serial.print("[UPLOAD] openLine='"); Serial.print(line); Serial.println("'");
     framingBytes += line.length() + 2; // +2 for \r\n
   }
 
-  // Part headers (Content-Disposition, Content-Type, blank line)
+  // 2. Part headers until blank line
   String filename = "";
   while (true) {
     String line;
     if (!readLine(client, line)) { sendText(client, 408, "Timeout reading part headers"); return; }
+    Serial.print("[UPLOAD] hdrLine='"); Serial.print(line); Serial.println("'");
     framingBytes += line.length() + 2; // +2 for \r\n
 
-    if (line.length() == 0) break; // blank line = end of part headers
+    if (line.length() == 0) break;
 
     if (line.startsWith("Content-Disposition")) {
       int fnIdx = line.indexOf("filename=\"");
       if (fnIdx >= 0) {
         int start = fnIdx + 10;
-        int end   = line.indexOf('"', start);
+        int end = line.indexOf('"', start);
         if (end > start) filename = line.substring(start, end);
       }
     }
@@ -652,19 +643,18 @@ void handleUpload(WiFiClient& client, const String& contentType, long contentLen
 
   if (filename.length() == 0) { sendText(client, 400, "No filename in part headers"); return; }
 
-  // Closing delimiter: "\r\n--boundary--\r\n"
-  int closingLen = 2 + boundary.length() + 2 + 2; // \r\n + "--boundary--" + \r\n
+  // Closing delimiter: \r\n--boundary--\r\n
+  int closingLen = 2 + boundary.length() + 2 + 2;
   framingBytes += closingLen;
 
-  // Exact file byte count
-  long fileBytes = (long)contentLength - framingBytes;
+  long fileBytes = contentLength - framingBytes;
 
+  Serial.print("[UPLOAD] closingLen=");   Serial.println(closingLen);
   Serial.print("[UPLOAD] framingBytes="); Serial.println(framingBytes);
   Serial.print("[UPLOAD] fileBytes=");    Serial.println(fileBytes);
 
   if (fileBytes <= 0) { sendText(client, 400, "Computed file size <= 0"); return; }
 
-  // 3. Clean filename and open file ────────────────────────
   String safeName = "";
   for (char c : filename) {
     if (isAlphaNumeric(c) || c == '.' || c == '_' || c == '-') safeName += c;
@@ -677,78 +667,68 @@ void handleUpload(WiFiClient& client, const String& contentType, long contentLen
   FILE* fp = fopen(filepath.c_str(), "wb");
   if (!fp) { sendText(client, 500, "Cannot open file for writing"); return; }
 
-  // 4. Stream exactly fileBytes to disk ────────────────────
-  //
-  // Read in WRITE_BUF chunks. tcpRead() handles the TCP idle gap
-  // without delay()-per-byte overhead.
-  // Idle timeout scales with file size: at least 30 s, plus 10 s
-  // per MB - so a 50 MB file gets ~8 minutes, a 1 MB file gets 40 s.
-
   uint8_t* buf = (uint8_t*)malloc(WRITE_BUF);
   if (!buf) { fclose(fp); sendText(client, 500, "OOM"); return; }
 
   unsigned long idleTimeout = max(30000UL,
     30000UL + (unsigned long)(fileBytes / (1024 * 1024)) * 10000UL);
 
-  Serial.print("[UPLOAD] idleTimeout="); Serial.print(idleTimeout / 1000); Serial.println("s");
-
   long remaining = fileBytes;
-  long written   = 0;
-  bool ioError   = false;
+  long written = 0;
+  bool ioError = false;
 
   while (remaining > 0) {
     int want = (int)min((long)WRITE_BUF, remaining);
-    int got  = tcpRead(client, buf, want, idleTimeout);
+    int got = tcpRead(client, buf, want, idleTimeout);
 
     if (got > 0) {
       size_t w = fwrite(buf, 1, got, fp);
-      written   += (long)w;
+      written += (long)w;
       remaining -= (long)got;
-      // Kick the watchdog after each chunk – large uploads take far longer
-      // than WDT_TIMEOUT_MS and tcpRead() kicks during TCP idle gaps, but
-      // a fast sender that keeps tcpRead() busy would not kick otherwise.
       mbed::Watchdog::get_instance().kick();
       if ((int)w != got) {
         Serial.println("[UPLOAD] fwrite error");
-        ioError = true; break;
+        ioError = true;
+        break;
       }
     }
 
     if (got < want) {
-      // Received fewer bytes than requested, disconnected or timed out
       Serial.print("[UPLOAD] Short read: got="); Serial.print(got);
       Serial.print(" want="); Serial.println(want);
-      ioError = true; break;
+      ioError = true;
+      break;
     }
   }
 
   free(buf);
   fclose(fp);
 
-  Serial.print("[UPLOAD] Bytes written: "); Serial.println(written);
+  Serial.print("[UPLOAD] Bytes written: "); Serial.print(written);
+  Serial.print(" / expected fileBytes: "); Serial.println(fileBytes);
 
-  // 5. Validate and respond ────────────────────────────────
   if (ioError || written != fileBytes) {
-    Serial.print("[UPLOAD] Incomplete - removing. written=");
-    Serial.print(written); Serial.print(" expected="); Serial.println(fileBytes);
+    Serial.println("[UPLOAD] Byte count mismatch or I/O error - removing partial file");
     remove(filepath.c_str());
     sendText(client, 500, "Upload incomplete - partial file removed");
     return;
   }
 
-  // Drain the closing delimiter from the stream (don't care about content)
-  // so the TCP connection closes cleanly.
+  // Drain closing delimiter and log any remaining bytes
   {
-    uint8_t drain[8];
-    tcpRead(client, drain, min(closingLen, 8), 3000);
+    uint8_t drain[128];
+    int drained = tcpRead(client, drain, min(closingLen, (int)sizeof(drain)), 3000);
+    Serial.print("[UPLOAD] Drained closing bytes: ");
+    Serial.print(drained);
+    Serial.print(" / closingLen: ");
+    Serial.println(closingLen);
   }
 
   Serial.print("[UPLOAD] Done: "); Serial.println(safeName);
-
-  loadScheduleFromConfig(); //Ensures internal matrix updates immediately after uploads
+  loadScheduleFromConfig();
 
   StaticJsonDocument<128> doc;
-  doc["name"]  = safeName;
+  doc["name"] = safeName;
   doc["bytes"] = written;
   String json;
   serializeJson(doc, json);
@@ -1048,9 +1028,11 @@ static String scheduleMatrix[7][96];
 void loadScheduleFromConfig() {
   // Clear matrix first so stale entries don't persist if the file
   // is missing or malformed
-  for (int d = 0; d < 7; d++)
-    for (int h = 0; h < 24; h++)
-      scheduleMatrix[d][h] = "";
+  for (int d = 0; d < 7; d++) {
+    for (int s = 0; s < 96; s++) {
+      scheduleMatrix[d][s] = "";
+    }
+  }
 
   FILE* fp = fopen(CONFIG_PATH, "r");
   if (!fp) {
@@ -1058,26 +1040,38 @@ void loadScheduleFromConfig() {
     return;
   }
 
-  // Read entire file into a String for ArduinoJson parsing.
   fseek(fp, 0, SEEK_END);
   long sz = ftell(fp);
   rewind(fp);
 
-  char* buf = (char*)malloc(sz + 1);
-  if (!buf) { 
-    fclose(fp); 
-    Serial.println("[SCHED] OOM reading config"); 
-    return; 
+  if (sz <= 0) {
+    fclose(fp);
+    Serial.println("[SCHED] Empty config.json - schedule matrix empty");
+    return;
   }
-  fread(buf, 1, sz, fp);
-  buf[sz] = '\0';
-  fclose(fp);
 
-  // Currently 8192 should be enough if issues come up with do not play dates change this to 16384
+  char* buf = (char*)malloc((size_t)sz + 1);
+  if (!buf) {
+    fclose(fp);
+    Serial.println("[SCHED] OOM reading config");
+    return;
+  }
+
+  size_t bytesRead = fread(buf, 1, (size_t)sz, fp);
+  fclose(fp);
+  buf[bytesRead] = '\0';
+
+  if ((long)bytesRead != sz) {
+    free(buf);
+    Serial.println("[SCHED] Short read on config.json");
+    return;
+  }
+
+  // Currently 8192 should be enough; bump to 16384 if doNotPlay grows large
   DynamicJsonDocument doc(8192);
   DeserializationError err = deserializeJson(doc, buf);
-  
-  // FREE BUF IMMEDIATELY to reclaim heap memory before populating matrix
+
+  // Free raw buffer immediately to reclaim heap before populating matrix
   free(buf);
 
   if (err) {
@@ -1089,8 +1083,12 @@ void loadScheduleFromConfig() {
   JsonArray sched = doc["schedule"].as<JsonArray>();
   for (int d = 0; d < 7 && d < (int)sched.size(); d++) {
     JsonArray day = sched[d].as<JsonArray>();
-    for (int h = 0; h < 96 && (int)day.size(); h++) {
-      scheduleMatrix[d][h] = day[h].as<String>();
+    for (int s = 0; s < 96 && s < (int)day.size(); s++) {
+      if (day[s].is<const char*>()) {
+        scheduleMatrix[d][s] = String(day[s].as<const char*>());
+      } else {
+        scheduleMatrix[d][s] = "";
+      }
     }
   }
 
@@ -1202,42 +1200,51 @@ void checkSchedule() {
   tm t;
   _rtc_localtime(time(NULL), &t, RTC_4_YEAR_LEAP_YEAR_SUPPORT);
 
-  // Calculate 15-minute slot index (0–95) and ensure we only 
-  // trigger playback once per slot, avoiding repeated triggers.
+  // Calculate 15-minute slot index (0-95) and trigger at most once per slot
   uint8_t currentSlot = (t.tm_hour * 4) + (t.tm_min / 15);
-  if (currentSlot == lastPlayedSlot) return; 
+  if (currentSlot == lastPlayedSlot) return;
   lastPlayedSlot = currentSlot;
-  
-  // tm_wday: 0=Sunday … 6=Saturday.
-  // scheduleMatrix uses 0=Monday … 6=Sunday to match the web UI.
-  // Convert: (tm_wday + 6) % 7  maps Sun(0)->6, Mon(1)->0, … Sat(6)->5
+
+  // tm_wday: 0=Sun..6=Sat -> scheduleMatrix uses 0=Mon..6=Sun
   int dayIndex = (t.tm_wday + 6) % 7;
 
-  // Check do-not-play list in config.json
-  // Build today's date string YYYY-MM-DD for comparison
   char todayStr[11];
   snprintf(todayStr, sizeof(todayStr), "%04d-%02d-%02d",
            t.tm_year + 1900, t.tm_mon + 1, t.tm_mday);
 
-  // Check do-not-play list without line-buffer limits
+  // Parse config.json with ArduinoJson so doNotPlay dates are checked accurately
   FILE* fp = fopen(CONFIG_PATH, "r");
   if (fp) {
     fseek(fp, 0, SEEK_END);
     long sz = ftell(fp);
     rewind(fp);
 
-    char* jsonBuf = (char*)malloc(sz + 1);
-    if (jsonBuf) {
-      fread(jsonBuf, 1, sz, fp);
-      jsonBuf[sz] = '\0';
-      if (strstr(jsonBuf, todayStr)) {
-        Serial.print("[SCHED] Do-not-play date matched: ");
-        Serial.println(todayStr);
+    if (sz > 0) {
+      char* jsonBuf = (char*)malloc((size_t)sz + 1);
+      if (jsonBuf) {
+        size_t nRead = fread(jsonBuf, 1, (size_t)sz, fp);
+        jsonBuf[nRead] = '\0';
+
+        DynamicJsonDocument doc(8192);
+        DeserializationError err = deserializeJson(doc, jsonBuf);
         free(jsonBuf);
-        fclose(fp);
-        return;
+
+        if (!err && doc["doNotPlay"].is<JsonArray>()) {
+          JsonArray dnp = doc["doNotPlay"].as<JsonArray>();
+          for (JsonObject entry : dnp) {
+            const char* entryDate = entry["date"] | "";
+            if (strcmp(entryDate, todayStr) == 0) {
+              Serial.print("[SCHED] Do-not-play date matched: ");
+              Serial.println(todayStr);
+              fclose(fp);
+              return;
+            }
+          }
+        } else if (err) {
+          Serial.print("[SCHED] doNotPlay JSON parse error: ");
+          Serial.println(err.c_str());
+        }
       }
-      free(jsonBuf);
     }
     fclose(fp);
   }
@@ -1250,7 +1257,6 @@ void checkSchedule() {
     return;
   }
 
-  // Verify file exists before attempting playback
   String filepath = "/usb/" + filename;
   FILE* testFp = fopen(filepath.c_str(), "r");
   if (!testFp) {
@@ -1260,8 +1266,10 @@ void checkSchedule() {
   }
   fclose(testFp);
 
-  Serial.print("[SCHED] Slot "); Serial.print(currentSlot);
-  Serial.print(" -> "); Serial.println(filename);
+  Serial.print("[SCHED] Slot ");
+  Serial.print(currentSlot);
+  Serial.print(" -> ");
+  Serial.println(filename);
   startPlayback(filename);
 }
 
